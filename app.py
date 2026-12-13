@@ -7,14 +7,15 @@ import os
 # --- KONFIGURASI HALAMAN ---
 st.set_page_config(page_title="SmartWaste - Yuk Pilah!", page_icon="🌍", layout="wide")
 
-# --- CSS KUSTOM (Background Hijau Pastel Biar Bersih) ---
+# --- CSS KUSTOM (Hijau Mint & Font Lucu) ---
 st.markdown("""
 <style>
+/* Import Font dari Google Fonts */
 @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;700&display=swap');
 
-/* Background Hijau Pastel Soft */
+/* Background Gradasi Hijau Mint ke Putih */
 .stApp {
-    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+    background: linear-gradient(180deg, #D1FAE5 0%, #ECFEFF 45%, #F8FAFC 100%);
     color: #166534;
 }
 
@@ -28,7 +29,7 @@ h1 {
     margin-bottom: 20px;
 }
 
-/* Teks Ajakan (Hijau Tua) */
+/* Teks Ajakan */
 .ajakan-gede {
     font-family: 'Fredoka', sans-serif;
     font-size: 2.2rem;
@@ -48,7 +49,7 @@ h1 {
     margin-bottom: 30px;
 }
 
-/* Teks Paragraf */
+/* Teks Paragraf (Deskripsi) */
 .teks-deskripsi {
     font-family: 'Nunito', sans-serif;
     font-size: 1.1rem;
@@ -117,7 +118,7 @@ st.markdown("""
 
 st.markdown("---")
 
-# Tampilan Gambar Tempat Sampah (Pakai pengaman try-except)
+# Tampilan Gambar Tempat Sampah
 try:
     col_kiri, col_tengah, col_kanan = st.columns([1, 2, 1])
     with col_tengah:
@@ -146,7 +147,7 @@ with col_anorg:
     </div>
     """, unsafe_allow_html=True)
 
-st.markdown("---")
+st.markdown("<hr>", unsafe_allow_html=True)
 
 # Slogan Penutup
 st.markdown("""
