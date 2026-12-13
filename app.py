@@ -2,104 +2,81 @@ import streamlit as st
 import tensorflow as tf
 import numpy as np
 from PIL import Image
-import base64
 import os
 
 # --- KONFIGURASI HALAMAN ---
 st.set_page_config(page_title="SmartWaste - Yuk Pilah!", page_icon="🌍", layout="wide")
 
-# --- FUNGSI UNTUK BACKGROUND ---
-def get_base64(bin_file):
-    try:
-        with open(bin_file, 'rb') as f:
-            data = f.read()
-        return base64.b64encode(data).decode()
-    except:
-        return None
-
-# Ambil background hutan (pastikan nama file sudah hutan.jpg)
-hutan_base64 = get_base64("hutan.jpg")
-if hutan_base64:
-    bg_style = f'background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url("data:image/jpeg;base64,{hutan_base64}");'
-else:
-    bg_style = 'background-color: #064e3b;'
-
-# --- CSS KUSTOM ---
-st.markdown(f"""
+# --- CSS KUSTOM (Background Hijau Pastel Biar Bersih) ---
+st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;700&display=swap');
 
-.stApp {{
-    {bg_style}
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
-    color: #ffffff;
-}}
-
-/* Kartu Konten Utama */
-.konten-kartu {{
-    background-color: rgba(255, 255, 255, 0.95);
-    padding: 40px;
-    border-radius: 25px;
+/* Background Hijau Pastel Soft */
+.stApp {
+    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
     color: #166534;
-    box-shadow: 0 15px 35px rgba(0,0,0,0.4);
-    margin-top: 30px;
-    margin-bottom: 30px;
-}}
+}
 
-/* Judul */
-h1 {{
+/* Judul Utama */
+h1 {
     font-family: 'Fredoka', sans-serif !important;
-    color: #ffffff !important;
+    color: #15803d !important;
     text-align: center;
     font-size: 4rem;
-    text-shadow: 3px 3px 6px rgba(0,0,0,0.8);
-    margin-bottom: 10px;
-}}
+    text-shadow: 2px 2px 0px #bbf7d0;
+    margin-bottom: 20px;
+}
 
-/* Teks Ajakan (Warna Hijau, Full 1 Baris) */
-.ajakan-gede {{
+/* Teks Ajakan (Hijau Tua) */
+.ajakan-gede {
     font-family: 'Fredoka', sans-serif;
     font-size: 2.2rem;
     font-weight: 600;
-    color: #15803d; /* Warna Hijau */
+    color: #15803d;
     text-align: center;
-    line-height: 1.2;
-    margin-top: 10px;
+    line-height: 1.3;
     margin-bottom: 20px;
-}}
+}
+
+/* Teks Alasan */
+.alasan-teks {
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.1rem;
+    text-align: center;
+    color: #374151;
+    margin-bottom: 30px;
+}
 
 /* Teks Paragraf */
-.teks-deskripsi {{
+.teks-deskripsi {
     font-family: 'Nunito', sans-serif;
     font-size: 1.1rem;
     color: #374151;
     line-height: 1.6;
     text-align: justify;
-}}
+}
 
 /* Judul Kategori */
-.kategori-judul {{
+.kategori-judul {
     font-family: 'Fredoka', sans-serif;
     font-size: 1.6rem;
     font-weight: 600;
     margin-bottom: 10px;
-}}
+}
 
 /* Credit Sarah */
-.credit-teks {{
+.credit-teks {
     font-family: 'Nunito', sans-serif;
     font-size: 0.9rem;
-    color: #ffffff;
+    color: #6b7280;
     text-align: center;
     margin-top: 50px;
-    text-shadow: 1px 1px 3px black;
-    font-weight: bold;
-}}
+    font-style: italic;
+}
 
 /* Tombol */
-.stButton > button {{
+.stButton > button {
     background-color: #22c55e;
     color: white;
     border-radius: 15px;
@@ -111,21 +88,19 @@ h1 {{
     box-shadow: 0 4px 0 #166534;
     transition: all 0.1s ease;
     width: 100%;
-}}
-.stButton > button:hover {{
+}
+.stButton > button:hover {
     background-color: #16a34a;
     transform: translateY(2px);
     box-shadow: 0 2px 0 #166534;
-}}
+}
 </style>
 """, unsafe_allow_html=True)
 
 # --- TAMPILAN DEPAN ---
 st.markdown("<h1>🌍 SmartWaste</h1>", unsafe_allow_html=True)
 
-st.markdown('<div class="konten-kartu">', unsafe_allow_html=True)
-
-# Teks Ajakan (Full 1 Baris)
+# Teks Ajakan
 st.markdown("""
 <div class="ajakan-gede">
     Yuk Buang Sampah Sesuai Kategorinya! 🗑️✨
@@ -134,8 +109,9 @@ st.markdown("""
 
 # Teks Alasan
 st.markdown("""
-<div style="text-align: center; font-family: Nunito; font-size: 1.1rem; color: #374151; margin-bottom: 30px;">
-    <b>Mengapa??</b> Untuk mempermudah proses daur ulang ♻️, mengurangi bau dan sarang penyakit 🦠, juga mencegah pencemaran berbahaya lhoo! 🌊 Yuk mulai dari diri sendiri, kemudian ingatkan orang lain! 💪
+<div class="alasan-teks">
+    <b>Mengapa??</b> Untuk mempermudah proses daur ulang ♻️, mengurangi bau dan sarang penyakit 🦠, juga mencegah pencemaran berbahaya lhoo! 🌊<br>
+    <b>Yuk mulai dari diri sendiri, kemudian ingatkan orang lain!</b> 💪
 </div>
 """, unsafe_allow_html=True)
 
@@ -170,7 +146,7 @@ with col_anorg:
     </div>
     """, unsafe_allow_html=True)
 
-st.markdown("<hr>", unsafe_allow_html=True)
+st.markdown("---")
 
 # Slogan Penutup
 st.markdown("""
@@ -180,11 +156,9 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-st.markdown('</div>', unsafe_allow_html=True)
-
 st.markdown("---")
 
-# --- KODE DETEKSI MODEL (BAGIAN BAWAH) ---
+# --- KODE DETEKSI MODEL ---
 st.subheader("📸 Mulai Deteksi Sampah")
 sumber = st.radio("Sumber Gambar:", ["Upload", "Kamera"], horizontal=True)
 gambar_input = st.file_uploader("Pilih gambar", type=["jpg", "png"]) if sumber == "Upload" else st.camera_input("Ambil foto")
