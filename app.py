@@ -7,11 +7,11 @@ import os
 # --- KONFIGURASI HALAMAN ---
 st.set_page_config(page_title="SmartWaste - Yuk Pilah!", page_icon="🌍", layout="wide")
 
-# --- CSS KUSTOM (Hijau Mint & Font Lucu) ---
+# --- CSS KUSTOM (Hijau Mint & Font Baru) ---
 st.markdown("""
 <style>
 /* Import Font dari Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap');
 
 /* Background Gradasi Hijau Mint ke Putih */
 .stApp {
@@ -19,19 +19,19 @@ st.markdown("""
     color: #166534;
 }
 
-/* Judul Utama */
+/* Judul Utama (Space Grotesk) */
 h1 {
-    font-family: 'Fredoka', sans-serif !important;
+    font-family: 'Space Grotesk', sans-serif !important;
     color: #15803d !important;
     text-align: center;
     font-size: 4rem;
-    text-shadow: 2px 2px 0px #bbf7d0;
+    font-weight: 700;
     margin-bottom: 20px;
 }
 
-/* Teks Ajakan */
+/* Teks Ajakan (Space Grotesk) */
 .ajakan-gede {
-    font-family: 'Fredoka', sans-serif;
+    font-family: 'Space Grotesk', sans-serif;
     font-size: 2.2rem;
     font-weight: 600;
     color: #15803d;
@@ -40,35 +40,34 @@ h1 {
     margin-bottom: 20px;
 }
 
-/* Teks Alasan */
-.alasan-teks {
-    font-family: 'Nunito', sans-serif;
-    font-size: 1.1rem;
-    text-align: center;
-    color: #374151;
-    margin-bottom: 30px;
-}
-
-/* Teks Paragraf (Deskripsi) */
-.teks-deskripsi {
-    font-family: 'Nunito', sans-serif;
+/* Teks Alasan & Paragraf (Plus Jakarta Sans) */
+.alasan-teks, .teks-deskripsi {
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 1.1rem;
     color: #374151;
     line-height: 1.6;
+}
+
+.alasan-teks {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.teks-deskripsi {
     text-align: justify;
 }
 
-/* Judul Kategori */
+/* Judul Kategori (Space Grotesk) */
 .kategori-judul {
-    font-family: 'Fredoka', sans-serif;
+    font-family: 'Space Grotesk', sans-serif;
     font-size: 1.6rem;
     font-weight: 600;
     margin-bottom: 10px;
 }
 
-/* Credit Sarah */
+/* Credit Sarah (Plus Jakarta Sans) */
 .credit-teks {
-    font-family: 'Nunito', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 0.9rem;
     color: #6b7280;
     text-align: center;
@@ -76,7 +75,7 @@ h1 {
     font-style: italic;
 }
 
-/* Tombol */
+/* Tombol (Space Grotesk) */
 .stButton > button {
     background-color: #22c55e;
     color: white;
@@ -84,7 +83,7 @@ h1 {
     border: none;
     height: 60px;
     font-size: 1.2rem;
-    font-family: 'Fredoka', sans-serif;
+    font-family: 'Space Grotesk', sans-serif;
     font-weight: bold;
     box-shadow: 0 4px 0 #166534;
     transition: all 0.1s ease;
@@ -118,13 +117,13 @@ st.markdown("""
 
 st.markdown("---")
 
-# Tampilan Gambar Tempat Sampah
+# Tampilan Gambar Tempat Sampah (Pakai Strip sesuai nama file kamu)
 try:
     col_kiri, col_tengah, col_kanan = st.columns([1, 2, 1])
     with col_tengah:
-        st.image("tempat_sampah.jpg", caption="Contoh: Tempat Sampah Organik & Anorganik", use_container_width=True)
-except Exception:
-    st.info("💡 (Gambar ilustrasi tempat sampah akan tampil di sini)")
+        st.image("tempat-sampah.jpg", caption="Contoh: Tempat Sampah Organik & Anorganik", use_container_width=True)
+except Exception as e:
+    st.error(f"Gagal memuat gambar tempat sampah: {e}")
 
 st.markdown("<br>", unsafe_allow_html=True)
 
@@ -151,9 +150,9 @@ st.markdown("<hr>", unsafe_allow_html=True)
 
 # Slogan Penutup
 st.markdown("""
-<div style="text-align: center; font-family: 'Fredoka'; font-size: 1.5rem; color: #15803d; padding-bottom: 20px;">
+<div style="text-align: center; font-family: 'Space Grotesk'; font-size: 1.5rem; color: #15803d; padding-bottom: 20px;">
     ✨ <b>Let's Make Waste Valuable!</b> ✨<br>
-    <span style="font-size: 1rem; font-family: 'Nunito'; color: #374151;">Kenali jenisnya, pilah sampahnya, jaga lingkungannya. Karena sampah yang dikelola dengan tepat bisa menjadi awal dari perubahan besar bagi bumi.</span>
+    <span style="font-size: 1rem; font-family: 'Plus Jakarta Sans'; color: #374151;">Kenali jenisnya, pilah sampahnya, jaga lingkungannya. Karena sampah yang dikelola dengan tepat bisa menjadi awal dari perubahan besar bagi bumi.</span>
 </div>
 """, unsafe_allow_html=True)
 
