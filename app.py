@@ -7,7 +7,7 @@ import os
 # --- KONFIGURASI HALAMAN ---
 st.set_page_config(page_title="SmartWaste - Yuk Pilah!", page_icon="🌍", layout="wide")
 
-# --- 1. LOAD MODEL & KELAS (WAJIB ADA!) ---
+# --- 1. LOAD MODEL & KELAS ---
 @st.cache_resource
 def load_model():
     # Pastikan nama file model sesuai dengan yang ada di GitHub
@@ -139,7 +139,7 @@ st.markdown("---")
 
 # Tampilan Gambar Tempat Sampah (Dibikin lebih kecil biar rapi)
 try:
-    col_kiri, col_tengah, col_kanan = st.columns([1, 1, 1]) # Diperkecil porsinya
+    col_kiri, col_tengah, col_kanan = st.columns([1, 1, 1]) 
     with col_tengah:
         st.image("tempat-sampah.jpg", caption="Contoh: Tempat Sampah Organik & Anorganik", use_container_width=True)
 except Exception as e:
@@ -147,7 +147,7 @@ except Exception as e:
 
 st.markdown("<br>", unsafe_allow_html=True)
 
-# Dua Kolom Deskripsi
+# --- 4. DUA KOLOM DESKRIPSI (SUDAH DIPERBAIKI) ---
 col_org, col_anorg = st.columns(2)
 
 with col_org:
@@ -155,10 +155,15 @@ with col_org:
     <div class="kategori-judul" style="color: #15803d;">🌱 Sampah Organik</div>
     <div class="teks-deskripsi">
         Sampah organik adalah jenis sampah yang berasal dari makhluk hidup dan dapat terurai secara alami oleh mikroorganisme. Contohnya sisa makanan, kulit buah, daun kering, dan sayuran.
+    </div>
+    """, unsafe_allow_html=True)
+
+with col_anorg:
     st.markdown("""
     <div class="kategori-judul" style="color: #b91c1c;">♻️ Sampah Anorganik</div>
     <div class="teks-deskripsi">
-        Sampah anorganik merupakan sampah yang berasal dari bahan nonhayati atau hasil olahan industri dan membutuhkan waktu lebih lama untuk terurai secara alami. Contohnya plastik, kaca, kaleng, dan logam. 
+        Sampah anorganik merupakan sampah yang berasal dari bahan nonhayati atau hasil olahan industri dan membutuhkan waktu lebih lama untuk terurai secara alami. Contohnya plastik, kaca, kaleng, dan logam.
+    </div>
     """, unsafe_allow_html=True)
 
 st.markdown("<hr>", unsafe_allow_html=True)
@@ -172,7 +177,7 @@ st.markdown("""
 
 st.markdown("---")
 
-# --- 4. KODE DETEKSI MODEL ---
+# --- 5. KODE DETEKSI MODEL ---
 st.subheader("📸 Mulai Deteksi Sampah")
 sumber = st.radio("Sumber Gambar:", ["Upload", "Kamera"], horizontal=True)
 gambar_input = st.file_uploader("Pilih gambar", type=["jpg", "png"]) if sumber == "Upload" else st.camera_input("Ambil foto")
@@ -183,17 +188,14 @@ if gambar_input is not None:
 
     if st.button("🔍 PROSES DETEKSI", use_container_width=True):
         with st.spinner("AI sedang mendeteksi..."):
-            # Preprocessing (MobileNetV2 butuh 160x160)
             img = image.resize((160, 160))
             img_array = np.array(img, dtype=np.float32) / 255.0
             img_array = np.expand_dims(img_array, axis=0)
 
-            # Prediksi
             interpreter.set_tensor(input_details['index'], img_array)
             interpreter.invoke()
             predictions = interpreter.get_tensor(output_details['index'])[0]
             
-            # Ambil hasil
             indeks = int(np.argmax(predictions))
             kelas_spesifik = class_names[indeks]
             confidence = float(predictions[indeks] * 100)
@@ -211,7 +213,7 @@ if gambar_input is not None:
             st.progress(min(100, max(0, int(confidence))))
             st.caption(f"Tingkat Keyakinan Model: {confidence:.2f}%")
 
-# Credit
+# Credit (Sudah Diperbaiki)
 st.markdown("""
 <div class="credit-teks">
     Sarah (2606400)
