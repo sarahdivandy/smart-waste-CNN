@@ -58,6 +58,18 @@ h1 {{
     margin-bottom: 10px;
 }}
 
+/* Teks Ajakan (Warna Hijau, Full 1 Baris) */
+.ajakan-gede {{
+    font-family: 'Fredoka', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 600;
+    color: #15803d; /* Warna Hijau */
+    text-align: center;
+    line-height: 1.2;
+    margin-top: 10px;
+    margin-bottom: 20px;
+}}
+
 /* Teks Paragraf */
 .teks-deskripsi {{
     font-family: 'Nunito', sans-serif;
@@ -113,30 +125,29 @@ st.markdown("<h1>🌍 SmartWaste</h1>", unsafe_allow_html=True)
 
 st.markdown('<div class="konten-kartu">', unsafe_allow_html=True)
 
-# Kolom Bumi & Teks
-col1, col2 = st.columns([1, 2.5])
-with col1:
-    if os.path.exists("bumi.png"):
-        st.image("bumi.png", use_container_width=True)
-with col2:
-    st.markdown("""
-    <div style="font-family: Fredoka; font-size: 2.2rem; font-weight: 600; color: #b91c1c; margin-top: 20px;">
-        Yuk Buang Sampah Sesuai Kategorinya! 🗑️✨
-    </div>
-    <br>
-    <div style="font-family: Nunito; font-size: 1.1rem; color: #374151;">
-        <b>Mengapa??</b> Untuk mempermudah proses daur ulang ♻️, mengurangi bau dan sarang penyakit 🦠, juga mencegah pencemaran berbahaya lhoo! 🌊 Yuk mulai dari diri sendiri, kemudian ingatkan orang lain! 💪
-    </div>
-    """, unsafe_allow_html=True)
+# Teks Ajakan (Full 1 Baris)
+st.markdown("""
+<div class="ajakan-gede">
+    Yuk Buang Sampah Sesuai Kategorinya! 🗑️✨
+</div>
+""", unsafe_allow_html=True)
+
+# Teks Alasan
+st.markdown("""
+<div style="text-align: center; font-family: Nunito; font-size: 1.1rem; color: #374151; margin-bottom: 30px;">
+    <b>Mengapa??</b> Untuk mempermudah proses daur ulang ♻️, mengurangi bau dan sarang penyakit 🦠, juga mencegah pencemaran berbahaya lhoo! 🌊 Yuk mulai dari diri sendiri, kemudian ingatkan orang lain! 💪
+</div>
+""", unsafe_allow_html=True)
 
 st.markdown("---")
 
-# Tampilan Gambar Tempat Sampah
-if os.path.exists("tempat_sampah.jpg"):
-    # Biar rapinya di tengah, kita pakai kolom
+# Tampilan Gambar Tempat Sampah (Pakai pengaman try-except)
+try:
     col_kiri, col_tengah, col_kanan = st.columns([1, 2, 1])
     with col_tengah:
         st.image("tempat_sampah.jpg", caption="Contoh: Tempat Sampah Organik & Anorganik", use_container_width=True)
+except Exception:
+    st.info("💡 (Gambar ilustrasi tempat sampah akan tampil di sini)")
 
 st.markdown("<br>", unsafe_allow_html=True)
 
