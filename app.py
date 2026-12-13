@@ -10,7 +10,6 @@ st.set_page_config(page_title="SmartWaste - Yuk Pilah!", page_icon="🌍", layou
 # --- 1. LOAD MODEL & KELAS ---
 @st.cache_resource
 def load_model():
-    # Pastikan nama file model sesuai dengan yang ada di GitHub
     interpreter = tf.lite.Interpreter(model_path='model_realwaste.tflite')
     interpreter.allocate_tensors()
     return interpreter
@@ -66,19 +65,11 @@ h1 {
     margin-bottom: 20px;
 }
 
-.alasan-teks, .teks-deskripsi {
+.teks-deskripsi {
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 1.1rem;
     color: #374151;
     line-height: 1.6;
-}
-
-.alasan-teks {
-    text-align: center;
-    margin-bottom: 30px;
-}
-
-.teks-deskripsi {
     text-align: justify;
 }
 
@@ -128,16 +119,9 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-st.markdown("""
-<div class="alasan-teks">
-    <b>Mengapa??</b> Untuk mempermudah proses daur ulang ♻️, mengurangi bau🌫, sarang penyakit 🦠, juga mencegah pencemaran berbahaya lhoo! 🌊<br>
-    <b>Yuk mulai dari diri sendiri, kemudian ingatkan orang lain!</b> ❤
-</div>
-""", unsafe_allow_html=True)
-
 st.markdown("---")
 
-# Tampilan Gambar Tempat Sampah (Dibikin lebih kecil biar rapi)
+# Tampilan Gambar Tempat Sampah
 try:
     col_kiri, col_tengah, col_kanan = st.columns([1, 1, 1]) 
     with col_tengah:
@@ -147,7 +131,7 @@ except Exception as e:
 
 st.markdown("<br>", unsafe_allow_html=True)
 
-# --- 4. DUA KOLOM DESKRIPSI (SUDAH DIPERBAIKI) ---
+# --- 4. DUA KOLOM DESKRIPSI ---
 col_org, col_anorg = st.columns(2)
 
 with col_org:
@@ -168,6 +152,7 @@ with col_anorg:
 
 st.markdown("<hr>", unsafe_allow_html=True)
 
+# Slogan Penutup
 st.markdown("""
 <div style="text-align: center; font-family: 'Space Grotesk'; font-size: 1.5rem; color: #15803d; padding-bottom: 20px;">
     ✨ <b>Let's Make Waste Valuable!</b> ✨<br>
@@ -213,7 +198,7 @@ if gambar_input is not None:
             st.progress(min(100, max(0, int(confidence))))
             st.caption(f"Tingkat Keyakinan Model: {confidence:.2f}%")
 
-# Credit (Sudah Diperbaiki)
+# Credit Sarah
 st.markdown("""
 <div class="credit-teks">
     Sarah (2606400)
