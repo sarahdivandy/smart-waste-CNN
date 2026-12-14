@@ -1,206 +1,170 @@
 import streamlit as st
-import tensorflow as tf
-import numpy as np
 from PIL import Image
-import os
+import numpy as np
+import tensorflow as tf
+import pandas as pd
+from datetime import datetime
 
-# --- KONFIGURASI HALAMAN ---
-st.set_page_config(page_title="SmartWaste - Yuk Pilah!", page_icon="🌍", layout="wide")
+st.set_page_config(page_title="Deteksi Sampah", page_icon="🗑️", layout="centered")
 
-# --- 1. LOAD MODEL & KELAS ---
 @st.cache_resource
 def load_model():
-    interpreter = tf.lite.Interpreter(model_path='model_realwaste.tflite')
-    interpreter.allocate_tensors()
-    return interpreter
+    return tf.keras.models.load_model('model/waste_model.h5')
 
-try:
-    interpreter = load_model()
-    input_details = interpreter.get_input_details()[0]
-    output_details = interpreter.get_output_details()[0]
-except Exception as e:
-    st.error(f"Gagal memuat model: {e}")
-    st.stop()
+model = load_model()
 
-class_names = ['Cardboard', 'Food Organics', 'Glass', 'Metal', 'Miscellaneous Trash', 'Paper', 'Plastic', 'Textile Trash', 'Vegetation']
-
-kategori_map = {
-    'Food Organics': 'Organik',
-    'Vegetation': 'Organik',
-    'Cardboard': 'Anorganik',
-    'Glass': 'Anorganik',
-    'Metal': 'Anorganik',
-    'Miscellaneous Trash': 'Anorganik',
-    'Paper': 'Anorganik',
-    'Plastic': 'Anorganik',
-    'Textile Trash': 'Anorganik'
+# ===== Deskripsi sampah =====
+DESKRIPSI = {
+    "Organik": {
+        "emoji": "🌱",
+        "judul": "Sampah Organik",
+        "definisi": "Sampah yang berasal dari makhluk hidup (tumbuhan/hewan) dan mudah terurai secara alami oleh mikroorganisme.",
+        "contoh": ["Sisa makanan", "Daun & ranting", "Kulit buah", "Sayuran busuk", "Kertas (terurai)", "Sisa dapur"],
+        "pengolahan": ["Dijadikan kompos", "Biogas", "Pakan ternak", "Eco-enzyme"],
+        "warna": "success"
+    },
+    "Non-Organik": {
+        "emoji": "🚫",
+        "judul": "Sampah Non-Organik",
+        "definisi": "Sampah yang berasal dari bahan sintetis/olahan manusia dan sulit terurai secara alami, butuh waktu puluhan hingga ratusan tahun.",
+        "contoh": ["Plastik", "Kaleng & logam", "Kaca", "Styrofoam", "Baterai", "Karet"],
+        "pengolahan": ["Daur ulang", "Bank sampah", "Insinerasi (terkontrol)", "Reduce & Reuse"],
+        "warna": "error"
+    }
 }
 
-# --- 2. CSS KUSTOM (Hijau Mint & Font Baru) ---
-st.markdown("""
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap');
+# Session state
+if "history" not in st.session_state:
+    st.session_state.history = []
+if "last_image" not in st.session_state:
+    st.session_state.last_image = None
+if "last_result" not in st.session_state:
+    st.session_state.last_result = None
+if "show_info" not in st.session_state:
+    st.session_state.show_info = False
 
-.stApp {
-    background: linear-gradient(180deg, #D1FAE5 0%, #ECFEFF 45%, #F8FAFC 100%);
-    color: #166534;
-}
+st.title("🗑️ Deteksi Sampah Organik / Non-Organik")
 
-h1 {
-    font-family: 'Space Grotesk', sans-serif !important;
-    color: #15803d !important;
-    text-align: center;
-    font-size: 4rem;
-    font-weight: 700;
-    margin-bottom: 20px;
-}
+# ===== Sumber gambar =====
+mode = st.radio("Sumber gambar:", ["📷 Kamera", "🖼️ Upload"], horizontal=True)
 
-.ajakan-gede {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 2.2rem;
-    font-weight: 600;
-    color: #15803d;
-    text-align: center;
-    line-height: 1.3;
-    margin-bottom: 20px;
-}
+img_file = None
+if mode == "📷 Kamera":
+    img_file = st.camera_input("Ambil gambar sampah")
+else:
+    img_file = st.file_uploader("Upload gambar", type=["jpg", "jpeg", "png"])
 
-.teks-deskripsi {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 1.1rem;
-    color: #374151;
-    line-height: 1.6;
-    text-align: justify;
-}
+# ===== Tombol aksi =====
+col1, col2, col3 = st.columns(3)
+with col1:
+    predict_btn = st.button("🔍 Prediksi", use_container_width=True, type="primary")
+with col2:
+    reset_btn = st.button("🔄 Reset", use_container_width=True)
+with col3:
+    clear_btn = st.button("🗑️ Hapus History", use_container_width=True)
 
-.kategori-judul {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 1.6rem;
-    font-weight: 600;
-    margin-bottom: 10px;
-}
+# Tombol kenali jenis sampah (full width, di bawah)
+info_btn = st.button("📖 Kenali Jenis Sampah", use_container_width=True)
 
-.credit-teks {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 0.9rem;
-    color: #6b7280;
-    text-align: center;
-    margin-top: 50px;
-    font-style: italic;
-}
+if reset_btn:
+    st.session_state.last_image = None
+    st.session_state.last_result = None
+    st.session_state.show_info = False
+    st.rerun()
 
-.stButton > button {
-    background-color: #22c55e;
-    color: white;
-    border-radius: 15px;
-    border: none;
-    height: 60px;
-    font-size: 1.2rem;
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: bold;
-    box-shadow: 0 4px 0 #166534;
-    transition: all 0.1s ease;
-    width: 100%;
-}
-.stButton > button:hover {
-    background-color: #16a34a;
-    transform: translateY(2px);
-    box-shadow: 0 2px 0 #166534;
-}
-</style>
-""", unsafe_allow_html=True)
+if clear_btn:
+    st.session_state.history = []
+    st.rerun()
 
-# --- 3. TAMPILAN DEPAN ---
-st.markdown("<h1>🌍 SmartWaste</h1>", unsafe_allow_html=True)
+if info_btn:
+    st.session_state.show_info = not st.session_state.show_info
+    st.rerun()
 
-st.markdown("""
-<div class="ajakan-gede">
-    Yuk Buang Sampah Sesuai Kategorinya! 🗑️✨
-</div>
-""", unsafe_allow_html=True)
+# ===== Prediksi =====
+if img_file is not None and predict_btn:
+    img = Image.open(img_file).convert("RGB")
+    img_resized = img.resize((224, 224))
+    arr = np.array(img_resized) / 255.0
+    pred = model.predict(np.expand_dims(arr, 0), verbose=0)[0][0]
 
-st.markdown("---")
+    label = "Non-Organik" if pred > 0.5 else "Organik"
+    conf = pred if pred > 0.5 else 1 - pred
 
-# Tampilan Gambar Tempat Sampah
-try:
-    col_kiri, col_tengah, col_kanan = st.columns([1, 1, 1]) 
-    with col_tengah:
-        st.image("tempat-sampah.jpg", caption="Contoh: Tempat Sampah Organik & Anorganik", use_container_width=True)
-except Exception as e:
-    st.error(f"Gagal memuat gambar: {e}")
+    st.session_state.last_image = img
+    st.session_state.last_result = (label, conf)
 
-st.markdown("<br>", unsafe_allow_html=True)
+    st.session_state.history.append({
+        "waktu": datetime.now().strftime("%H:%M:%S"),
+        "hasil": label,
+        "confidence": f"{conf*100:.1f}%"
+    })
 
-# --- 4. DUA KOLOM DESKRIPSI ---
-col_org, col_anorg = st.columns(2)
+# ===== Tampilkan hasil =====
+if st.session_state.last_image is not None and st.session_state.last_result is not None:
+    label, conf = st.session_state.last_result
+    col_img, col_res = st.columns([1, 1])
 
-with col_org:
-    st.markdown("""
-    <div class="kategori-judul" style="color: #15803d;">🌱 Sampah Organik</div>
-    <div class="teks-deskripsi">
-        Sampah organik adalah jenis sampah yang berasal dari makhluk hidup dan dapat terurai secara alami oleh mikroorganisme. Contohnya sisa makanan, kulit buah, daun kering, dan sayuran.
-    </div>
-    """, unsafe_allow_html=True)
+    with col_img:
+        st.image(st.session_state.last_image, caption="Gambar", use_container_width=True)
 
-with col_anorg:
-    st.markdown("""
-    <div class="kategori-judul" style="color: #b91c1c;">♻️ Sampah Anorganik</div>
-    <div class="teks-deskripsi">
-        Sampah anorganik merupakan sampah yang berasal dari bahan nonhayati atau hasil olahan industri dan membutuhkan waktu lebih lama untuk terurai secara alami. Contohnya plastik, kaca, kaleng, dan logam.
-    </div>
-    """, unsafe_allow_html=True)
+    with col_res:
+        st.subheader("Hasil Deteksi")
+        if label == "Organik":
+            st.success(f"### 🌱 {label}")
+        else:
+            st.error(f"### 🚫 {label}")
+        st.metric("Confidence", f"{conf*100:.1f}%")
+        st.progress(float(conf))
 
-st.markdown("<hr>", unsafe_allow_html=True)
+        if st.button("🔁 Prediksi Lagi", use_container_width=True):
+            st.session_state.last_image = None
+            st.session_state.last_result = None
+            st.rerun()
 
-# Slogan Penutup
-st.markdown("""
-<div style="text-align: center; font-family: 'Space Grotesk'; font-size: 1.5rem; color: #15803d; padding-bottom: 20px;">
-    ✨ <b>Let's Make Waste Valuable!</b> ✨<br>
-    <span style="font-size: 1rem; font-family: 'Plus Jakarta Sans'; color: #374151;">Kenali jenisnya, pilah sampahnya, jaga lingkungannya. Karena sampah yang dikelola dengan tepat bisa menjadi awal dari perubahan besar bagi bumi 🌍 </span>
-</div>
-""", unsafe_allow_html=True)
+# ===== Panel "Kenali Jenis Sampah" =====
+if st.session_state.show_info:
+    st.divider()
+    st.subheader("📖 Kenali Jenis Sampah")
 
-st.markdown("---")
+    # Kalau ada hasil prediksi, tampilkan deskripsi sesuai hasilnya dulu
+    if st.session_state.last_result is not None:
+        label_hasil = st.session_state.last_result[0]
+        d = DESKRIPSI[label_hasil]
+        st.markdown(f"### {d['emoji']} {d['judul']} (sesuai hasil deteksi)")
+        st.write(f"**Definisi:** {d['definisi']}")
+        st.write("**Contoh:**")
+        st.write(" - " + "\n - ".join(d["contoh"]))
+        st.write("**Cara pengolahan:**")
+        st.write(" - " + "\n - ".join(d["pengolahan"]))
+        st.divider()
 
-# --- 5. KODE DETEKSI MODEL ---
-st.subheader("📸 Mulai Deteksi Sampah")
-sumber = st.radio("Sumber Gambar:", ["Upload", "Kamera"], horizontal=True)
-gambar_input = st.file_uploader("Pilih gambar", type=["jpg", "png"]) if sumber == "Upload" else st.camera_input("Ambil foto")
+    # Tampilkan dua kolom: Organik vs Non-Organik
+    col_o, col_n = st.columns(2)
+    with col_o:
+        d = DESKRIPSI["Organik"]
+        st.markdown(f"### {d['emoji']} {d['judul']}")
+        st.info(d["definisi"])
+        st.markdown("**Contoh:**")
+        for c in d["contoh"]:
+            st.markdown(f"- {c}")
+        st.markdown("**Cara pengolahan:**")
+        for p in d["pengolahan"]:
+            st.markdown(f"- {p}")
 
-if gambar_input is not None:
-    image = Image.open(gambar_input).convert("RGB")
-    st.image(image, caption="Gambar yang diupload", use_container_width=True)
+    with col_n:
+        d = DESKRIPSI["Non-Organik"]
+        st.markdown(f"### {d['emoji']} {d['judul']}")
+        st.warning(d["definisi"])
+        st.markdown("**Contoh:**")
+        for c in d["contoh"]:
+            st.markdown(f"- {c}")
+        st.markdown("**Cara pengolahan:**")
+        for p in d["pengolahan"]:
+            st.markdown(f"- {p}")
 
-    if st.button("🔍 PROSES DETEKSI", use_container_width=True):
-        with st.spinner("AI sedang mendeteksi..."):
-            img = image.resize((160, 160))
-            img_array = np.array(img, dtype=np.float32) / 255.0
-            img_array = np.expand_dims(img_array, axis=0)
-
-            interpreter.set_tensor(input_details['index'], img_array)
-            interpreter.invoke()
-            predictions = interpreter.get_tensor(output_details['index'])[0]
-            
-            indeks = int(np.argmax(predictions))
-            kelas_spesifik = class_names[indeks]
-            confidence = float(predictions[indeks] * 100)
-            kategori_besar = kategori_map[kelas_spesifik]
-
-            st.markdown("---")
-            st.subheader("📊 Hasil Deteksi")
-            
-            if kategori_besar == 'Organik':
-                st.success(f"🍂 **Kategori: ORGANIK**")
-            else:
-                st.warning(f"♻️ **Kategori: ANORGANIK**")
-            
-            st.info(f"🔍 Jenis Spesifik: **{kelas_spesifik}**")
-            st.progress(min(100, max(0, int(confidence))))
-            st.caption(f"Tingkat Keyakinan Model: {confidence:.2f}%")
-
-# Credit Sarah
-st.markdown("""
-<div class="credit-teks">
-    Sarah (2606400)
-</div>
-""", unsafe_allow_html=True)
+# ===== History =====
+if st.session_state.history:
+    st.divider()
+    st.subheader("📜 Riwayat Deteksi")
+    df = pd.DataFrame(st.session_state.history[::-1])
+    st.dataframe(df, use_container_width=True, hide_index=True)
