@@ -109,7 +109,7 @@ DESKRIPSI = {
 }
 
 # =========================================================
-# DATA STATISTIK 10 TAHUN (2017–2026)
+# STATISTIK 10 TAHUN
 # =========================================================
 STAT_TAHUNAN = {
     2017: {"organik": 18.2, "non_organik": 10.5},
@@ -168,7 +168,7 @@ with st.sidebar:
     st.caption("Model: TFLite RealWaste CNN")
 
 # =========================================================
-# FUNGSI PREDIKSI TFLITE (FIX TOTAL)
+# FUNGSI PREDIKSI TFLITE
 # =========================================================
 def predict_tflite(img, threshold=0.5, flip_class=False):
     img_resized = img.resize((IMG_WIDTH, IMG_HEIGHT))
@@ -186,9 +186,7 @@ def predict_tflite(img, threshold=0.5, flip_class=False):
     interpreter.invoke()
     output = interpreter.get_tensor(output_details[0]['index'])
 
-    # Ambil nilai skalar paling aman
-    raw_list = np.array(output).flatten().tolist()
-    raw = float(raw_list[0])
+    raw = float(np.array(output).flatten().tolist()[0])
 
     if OUT_DTYPE == np.uint8:
         raw = raw / 255.0
@@ -339,7 +337,7 @@ elif menu == "🔍 Detection":
             st.markdown(f'<div class="info-card info-card-orange">{items}</div>', unsafe_allow_html=True)
 
 # =========================================================
-# MENU: STATISTICS (10 TAHUN + PILIH TAHUN)
+# MENU: STATISTICS
 # =========================================================
 elif menu == "📊 Statistics":
     st.title("📊 Statistik Sampah Indonesia")
@@ -479,7 +477,7 @@ elif menu == "ℹ️ About":
     """)
 
 # =========================================================
-# GAMBAR BESAR BAWAH (selain Home)
+# GAMBAR BESAR BAWAH
 # =========================================================
 if menu != "🏠 Home":
     tampil_gambar_bawah()
