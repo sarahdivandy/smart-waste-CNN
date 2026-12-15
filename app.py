@@ -1,7 +1,7 @@
 import streamlit as st
-from PIL import Image
-import numpy as np
 import tensorflow as tf
+import numpy as np
+from PIL import Image
 import pandas as pd
 from datetime import datetime
 import os
@@ -17,111 +17,170 @@ st.set_page_config(
 )
 
 # =========================================================
-# CUSTOM CSS
+# CUSTOM CSS (Infografis Hijau)
 # =========================================================
 st.markdown("""
 <style>
-    .stApp { background: linear-gradient(180deg, #f4faf5 0%, #eaf6ec 100%); }
-    section[data-testid="stSidebar"] { background: linear-gradient(180deg, #0b3d2e 0%, #146c43 100%); }
-    section[data-testid="stSidebar"] * { color: #ffffff !important; }
-    section[data-testid="stSidebar"] .stRadio label {
-        background: rgba(255,255,255,0.06); border-radius: 10px;
-        padding: 8px 12px; margin-bottom: 4px; font-weight: 500;
-    }
-    .hero-box {
-        background: linear-gradient(120deg, #e8f8ee 0%, #d1f0dc 60%, #ffffff 100%);
-        border-radius: 22px; padding: 30px 34px; border: 1px solid #b9e4c9;
-        box-shadow: 0 8px 24px rgba(15, 81, 50, 0.08); margin-bottom: 20px;
-    }
-    .hero-title { font-size: 40px; font-weight: 800; color: #0b3d2e; line-height: 1.1; }
-    .hero-sub { font-size: 17px; color: #146c43; margin-top: 8px; }
-    .badge-pill {
-        display: inline-block; background: #0f5132; color: #fff;
-        padding: 6px 16px; border-radius: 30px; font-size: 13px;
-        font-weight: 600; margin-top: 12px;
-    }
-    .stat-card {
-        background: #fff; border-radius: 16px; padding: 18px 14px; text-align: center;
-        border: 1px solid #d7eee0; box-shadow: 0 4px 14px rgba(0,0,0,0.04); height: 100%;
-    }
-    .stat-num { font-size: 28px; font-weight: 800; color: #0f5132; }
-    .stat-label { font-size: 13px; color: #5c7c6b; margin-top: 4px; }
-    .result-card {
-        background: #e9f9ef; border-radius: 16px; padding: 20px; border: 1px solid #b9e4c9;
-    }
-    .result-organik { font-size: 26px; font-weight: 800; color: #146c43; }
-    .result-nonorganik { font-size: 26px; font-weight: 800; color: #b45309; }
-    .conf-score { font-size: 32px; font-weight: 800; color: #0b3d2e; }
-    .info-card {
-        background: #fff; border-radius: 14px; padding: 16px;
-        border-left: 5px solid #198754; margin-bottom: 10px;
-        box-shadow: 0 3px 10px rgba(0,0,0,0.03);
-    }
-    .info-card-orange { border-left-color: #d97706; }
-    .year-title { font-size: 18px; font-weight: 800; color: #0b3d2e; }
-    .footer-name {
-        text-align: center; font-size: 12px; font-weight: 600; color: #4f7a63;
-        letter-spacing: 1.5px; margin-top: 30px; padding: 12px;
-        border-top: 1px dashed #b9e4c9;
-    }
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap');
+
+.stApp { background: linear-gradient(180deg, #f4faf5 0%, #eaf6ec 100%); }
+
+section[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #0b3d2e 0%, #146c43 100%);
+}
+section[data-testid="stSidebar"] * { color: #ffffff !important; }
+section[data-testid="stSidebar"] .stRadio label {
+    background: rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-bottom: 4px;
+    font-weight: 500;
+}
+
+.hero-box {
+    background: linear-gradient(120deg, #e8f8ee 0%, #d1f0dc 60%, #ffffff 100%);
+    border-radius: 22px;
+    padding: 30px 34px;
+    border: 1px solid #b9e4c9;
+    box-shadow: 0 8px 24px rgba(15, 81, 50, 0.08);
+    margin-bottom: 20px;
+}
+.hero-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 40px;
+    font-weight: 800;
+    color: #0b3d2e;
+    line-height: 1.1;
+}
+.hero-sub {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 17px;
+    color: #146c43;
+    margin-top: 8px;
+}
+.badge-pill {
+    display: inline-block;
+    background: #0f5132;
+    color: #fff;
+    padding: 6px 16px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 12px;
+}
+
+.stat-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 18px 14px;
+    text-align: center;
+    border: 1px solid #d7eee0;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+    height: 100%;
+}
+.stat-num { font-size: 28px; font-weight: 800; color: #0f5132; }
+.stat-label { font-size: 13px; color: #5c7c6b; margin-top: 4px; }
+
+.result-card {
+    background: #e9f9ef;
+    border-radius: 16px;
+    padding: 20px;
+    border: 1px solid #b9e4c9;
+}
+.result-organik { font-size: 26px; font-weight: 800; color: #146c43; }
+.result-anorganik { font-size: 26px; font-weight: 800; color: #b45309; }
+.conf-score { font-size: 32px; font-weight: 800; color: #0b3d2e; }
+
+.info-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 16px;
+    border-left: 5px solid #198754;
+    margin-bottom: 10px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+}
+.info-card-orange { border-left-color: #d97706; }
+
+.footer-name {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #4f7a63;
+    letter-spacing: 1.5px;
+    margin-top: 30px;
+    padding: 12px;
+    border-top: 1px dashed #b9e4c9;
+}
+
+.stButton > button {
+    background-color: #22c55e;
+    color: white;
+    border-radius: 15px;
+    border: none;
+    height: 55px;
+    font-size: 1.1rem;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: bold;
+    box-shadow: 0 4px 0 #166534;
+    transition: all 0.1s ease;
+    width: 100%;
+}
+.stButton > button:hover {
+    background-color: #16a34a;
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #166534;
+}
 </style>
 """, unsafe_allow_html=True)
 
 # =========================================================
-# LOAD MODEL TFLITE
+# LOAD MODEL TFLITE (9 KELAS)
 # =========================================================
 @st.cache_resource
-def load_tflite_model():
-    interpreter = tf.lite.Interpreter(model_path="model_realwaste.tflite")
+def load_model():
+    interpreter = tf.lite.Interpreter(model_path='model_realwaste.tflite')
     interpreter.allocate_tensors()
     return interpreter
 
-interpreter = load_tflite_model()
-input_details = interpreter.get_input_details()
-output_details = interpreter.get_output_details()
+try:
+    interpreter = load_model()
+    input_details = interpreter.get_input_details()[0]
+    output_details = interpreter.get_output_details()[0]
+except Exception as e:
+    st.error(f"Gagal memuat model: {e}")
+    st.stop()
 
-INPUT_SHAPE = input_details[0]['shape']
-IMG_HEIGHT = int(INPUT_SHAPE[1])
-IMG_WIDTH = int(INPUT_SHAPE[2])
-IN_DTYPE = input_details[0]['dtype']
-OUT_DTYPE = output_details[0]['dtype']
+class_names = [
+    'Cardboard', 'Food Organics', 'Glass', 'Metal',
+    'Miscellaneous Trash', 'Paper', 'Plastic', 'Textile Trash', 'Vegetation'
+]
 
-# =========================================================
-# DESKRIPSI SAMPAH
-# =========================================================
-DESKRIPSI = {
-    "Organik": {
-        "emoji": "🌱", "judul": "Sampah Organik",
-        "definisi": "Sampah yang berasal dari makhluk hidup (tumbuhan/hewan) dan mudah terurai secara alami oleh mikroorganisme.",
-        "contoh": ["Sisa makanan", "Daun & ranting", "Kulit buah", "Sayuran busuk", "Kertas (terurai)", "Sisa dapur"],
-        "pengolahan": ["Dijadikan kompos", "Biogas", "Pakan ternak", "Eco-enzyme"],
-        "karakteristik": "Sampah organik berasal dari sisa makhluk hidup (tumbuhan, hewan, manusia) yang mudah terurai secara alami.",
-        "rekomendasi": ["Dapat dimanfaatkan sebagai kompos", "Pisahkan dari sampah plastik", "Kumpulkan di wadah organik"]
-    },
-    "Non-Organik": {
-        "emoji": "🚫", "judul": "Sampah Non-Organik",
-        "definisi": "Sampah yang berasal dari bahan sintetis/olahan manusia dan sulit terurai secara alami, butuh waktu puluhan hingga ratusan tahun.",
-        "contoh": ["Plastik", "Kaleng & logam", "Kaca", "Styrofoam", "Baterai", "Karet"],
-        "pengolahan": ["Daur ulang", "Bank sampah", "Insinerasi (terkontrol)", "Reduce & Reuse"],
-        "karakteristik": "Sampah non-organik berasal dari bahan sintetis/olahan manusia yang sulit terurai secara alami.",
-        "rekomendasi": ["Daur ulang kembali jika memungkinkan", "Buang ke bank sampah terdekat", "Hindari penggunaan sekali pakai"]
-    }
+kategori_map = {
+    'Food Organics': 'Organik',
+    'Vegetation': 'Organik',
+    'Cardboard': 'Anorganik',
+    'Glass': 'Anorganik',
+    'Metal': 'Anorganik',
+    'Miscellaneous Trash': 'Anorganik',
+    'Paper': 'Anorganik',
+    'Plastic': 'Anorganik',
+    'Textile Trash': 'Anorganik'
 }
 
 # =========================================================
-# STATISTIK 10 TAHUN (2017–2026)
+# DATA STATISTIK 10 TAHUN (2017–2026)
 # =========================================================
 STAT_TAHUNAN = {
-    2017: {"organik": 18.2, "non_organik": 10.5},
-    2018: {"organik": 19.1, "non_organik": 11.2},
-    2019: {"organik": 20.0, "non_organik": 11.8},
-    2020: {"organik": 19.5, "non_organik": 12.1},
-    2021: {"organik": 20.8, "non_organik": 12.6},
-    2022: {"organik": 21.4, "non_organik": 13.2},
-    2023: {"organik": 22.0, "non_organik": 13.8},
-    2024: {"organik": 22.6, "non_organik": 14.4},
-    2025: {"organik": 23.1, "non_organik": 15.0},
-    2026: {"organik": 23.8, "non_organik": 15.6},
+    2017: {"organik": 18.2, "anorganik": 10.5},
+    2018: {"organik": 19.1, "anorganik": 11.2},
+    2019: {"organik": 20.0, "anorganik": 11.8},
+    2020: {"organik": 19.5, "anorganik": 12.1},
+    2021: {"organik": 20.8, "anorganik": 12.6},
+    2022: {"organik": 21.4, "anorganik": 13.2},
+    2023: {"organik": 22.0, "anorganik": 13.8},
+    2024: {"organik": 22.6, "anorganik": 14.4},
+    2025: {"organik": 23.1, "anorganik": 15.0},
+    2026: {"organik": 23.8, "anorganik": 15.6},
 }
 
 def hitung_proporsi(org, non):
@@ -133,7 +192,7 @@ GAMBAR_TEMPAT_SAMPAH = "tempat-sampah.jpg"
 def tampil_gambar_bawah():
     st.markdown("---")
     if os.path.exists(GAMBAR_TEMPAT_SAMPAH):
-        st.image(GAMBAR_TEMPAT_SAMPAH, use_container_width=True, caption="Tempat Sampah")
+        st.image(GAMBAR_TEMPAT_SAMPAH, use_container_width=True, caption="Tempat Sampah Organik & Anorganik")
     else:
         st.caption("Gambar tempat sampah tidak ditemukan (tempat-sampah.jpg)")
 
@@ -164,41 +223,23 @@ with st.sidebar:
     st.caption("Model: TFLite RealWaste CNN")
 
 # =========================================================
-# FUNGSI PREDIKSI (BERSIH, TANPA DEBUG)
+# FUNGSI PREDIKSI TFLITE (9 KELAS -> ORGANIK/ANORGANIK)
 # =========================================================
 def predict_tflite(img):
-    img_resized = img.resize((IMG_WIDTH, IMG_HEIGHT))
-    arr = np.array(img_resized, dtype=np.float32) / 255.0
+    img_resized = img.resize((160, 160))
+    img_array = np.array(img_resized, dtype=np.float32) / 255.0
+    img_array = np.expand_dims(img_array, axis=0)
 
-    if IN_DTYPE == np.uint8:
-        arr = (arr * 255).astype(np.uint8)
-    elif IN_DTYPE == np.int8:
-        arr = (arr * 255 - 128).astype(np.int8)
-    else:
-        arr = arr.astype(np.float32)
-
-    arr = np.expand_dims(arr, axis=0)
-    interpreter.set_tensor(input_details[0]['index'], arr)
+    interpreter.set_tensor(input_details['index'], img_array)
     interpreter.invoke()
-    output = interpreter.get_tensor(output_details[0]['index'])
+    predictions = interpreter.get_tensor(output_details['index'])[0]
 
-    raw = float(np.array(output).flatten().tolist()[0])
+    indeks = int(np.argmax(predictions))
+    kelas_spesifik = class_names[indeks]
+    confidence = float(predictions[indeks] * 100)
+    kategori_besar = kategori_map[kelas_spesifik]
 
-    if OUT_DTYPE == np.uint8:
-        raw = raw / 255.0
-    elif OUT_DTYPE == np.int8:
-        raw = (raw + 128) / 255.0
-
-    if raw < 0 or raw > 1:
-        prob = 1 / (1 + np.exp(-raw))
-    else:
-        prob = raw
-
-    # Permanen dibalik sesuai model kamu (index 0 = Non-Organik)
-    is_non_organik = prob < 0.5
-    label = "Non-Organik" if is_non_organik else "Organik"
-    conf = prob if is_non_organik else (1 - prob)
-    return label, float(conf)
+    return kategori_besar, kelas_spesifik, confidence
 
 # =========================================================
 # MENU: HOME
@@ -211,7 +252,7 @@ if menu == "🏠 Home":
                 <div style="font-size:16px; font-weight:700; color:#146c43;">♻️ ECO-SCAN</div>
                 <div class="hero-title">Smart Waste<br>Analyzer</div>
                 <div class="hero-sub">Kenali sampahmu, mulai perubahan<br>untuk lingkungan yang lebih baik.</div>
-                <div class="badge-pill">✨ Smart Analyzer</div>
+                <div class="badge-pill">✨ Yuk Pilah Sampah!</div>
             </div>
             <div style="text-align:right; font-size:14px; color:#146c43;">
                 <b>Reduce • Reuse • Recycle</b><br>
@@ -222,7 +263,7 @@ if menu == "🏠 Home":
     """, unsafe_allow_html=True)
 
     total = len(st.session_state.history)
-    org = sum(1 for h in st.session_state.history if h["hasil"] == "Organik")
+    org = sum(1 for h in st.session_state.history if h["kategori"] == "Organik")
     non = total - org
     prop = (org / total * 100) if total > 0 else 0
 
@@ -232,20 +273,42 @@ if menu == "🏠 Home":
     with c2:
         st.markdown(f'<div class="stat-card"><div class="stat-num">{org}</div><div class="stat-label">Sampah Organik</div></div>', unsafe_allow_html=True)
     with c3:
-        st.markdown(f'<div class="stat-card"><div class="stat-num">{non}</div><div class="stat-label">Sampah Non-Organik</div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="stat-card"><div class="stat-num">{non}</div><div class="stat-label">Sampah Anorganik</div></div>', unsafe_allow_html=True)
     with c4:
         st.markdown(f'<div class="stat-card"><div class="stat-num">{prop:.1f}%</div><div class="stat-label">Proporsi Organik</div></div>', unsafe_allow_html=True)
 
     st.markdown("### 📊 Waste Distribution")
     if total > 0:
-        df_chart = pd.DataFrame({"Kategori": ["Organik", "Non-Organik"], "Jumlah": [org, non]})
+        df_chart = pd.DataFrame({"Kategori": ["Organik", "Anorganik"], "Jumlah": [org, non]})
         st.bar_chart(df_chart.set_index("Kategori"))
     else:
         st.info("Belum ada data analisis. Mulai dari menu **Detection** 🔍")
 
-    st.markdown("### 🌱 Mari jaga lingkungan!")
-    st.write("Dengan memilah sampah, kita ikut menjaga bumi untuk masa depan.")
-    tampil_gambar_bawah()
+    st.markdown("---")
+    col_org, col_anorg = st.columns(2)
+    with col_org:
+        st.markdown("""
+        <div class="kategori-judul" style="color:#15803d;">🌱 Sampah Organik</div>
+        <div class="teks-deskripsi">
+            Sampah organik adalah jenis sampah yang berasal dari makhluk hidup dan dapat terurai secara alami oleh mikroorganisme. Contohnya sisa makanan, kulit buah, daun kering, dan sayuran.
+        </div>
+        """, unsafe_allow_html=True)
+    with col_anorg:
+        st.markdown("""
+        <div class="kategori-judul" style="color:#b91c1c;">♻️ Sampah Anorganik</div>
+        <div class="teks-deskripsi">
+            Sampah anorganik merupakan sampah yang berasal dari bahan nonhayati atau hasil olahan industri dan membutuhkan waktu lebih lama untuk terurai secara alami. Contohnya plastik, kaca, kaleng, dan logam.
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("""
+    <div style="text-align:center; font-family:'Space Grotesk'; font-size:1.4rem; color:#15803d; padding:20px 0;">
+        ✨ <b>Let's Make Waste Valuable!</b> ✨<br>
+        <span style="font-size:1rem; font-family:'Plus Jakarta Sans'; color:#374151;">
+            Kenali jenisnya, pilah sampahnya, jaga lingkungannya.
+        </span>
+    </div>
+    """, unsafe_allow_html=True)
 
 # =========================================================
 # MENU: DETECTION
@@ -280,18 +343,19 @@ elif menu == "🔍 Detection":
 
     if img_file is not None and predict_btn:
         img = Image.open(img_file).convert("RGB")
-        label, conf = predict_tflite(img)
+        kategori, spesifik, conf = predict_tflite(img)
 
         st.session_state.last_image = img
-        st.session_state.last_result = (label, conf)
+        st.session_state.last_result = (kategori, spesifik, conf)
         st.session_state.history.append({
             "waktu": datetime.now().strftime("%d %b %Y, %H:%M"),
-            "hasil": label,
-            "confidence": f"{conf*100:.1f}%"
+            "kategori": kategori,
+            "jenis": spesifik,
+            "confidence": f"{conf:.2f}%"
         })
 
     if st.session_state.last_image is not None and st.session_state.last_result is not None:
-        label, conf = st.session_state.last_result
+        kategori, spesifik, conf = st.session_state.last_result
         col_img, col_res = st.columns([1, 1])
 
         with col_img:
@@ -299,53 +363,44 @@ elif menu == "🔍 Detection":
 
         with col_res:
             st.subheader("Hasil Analisis")
-            if label == "Organik":
-                st.markdown(f'<div class="result-card"><div class="result-organik">🌱 {label}</div></div>', unsafe_allow_html=True)
+            if kategori == "Organik":
+                st.markdown(f'<div class="result-card"><div class="result-organik">🌱 {kategori}</div></div>', unsafe_allow_html=True)
             else:
-                st.markdown(f'<div class="result-card"><div class="result-nonorganik">🚫 {label}</div></div>', unsafe_allow_html=True)
+                st.markdown(f'<div class="result-card"><div class="result-anorganik">♻️ {kategori}</div></div>', unsafe_allow_html=True)
 
-            st.markdown(f'<div class="conf-score">{conf*100:.1f}%</div>', unsafe_allow_html=True)
-            st.caption("Confidence Score")
-            st.progress(float(conf))
+            st.info(f"🔍 Jenis Spesifik: **{spesifik}**")
+            st.markdown(f'<div class="conf-score">{conf:.1f}%</div>', unsafe_allow_html=True)
+            st.caption("Tingkat Keyakinan Model")
+            st.progress(min(100, max(0, int(conf))))
 
             if st.button("🔁 Prediksi Lagi", use_container_width=True):
                 st.session_state.last_image = None
                 st.session_state.last_result = None
                 st.rerun()
 
-        d = DESKRIPSI[label]
-        ck, cr = st.columns(2)
-        with ck:
-            st.markdown("#### 🧠 Karakteristik")
-            st.markdown(f'<div class="info-card">{d["karakteristik"]}</div>', unsafe_allow_html=True)
-        with cr:
-            st.markdown("#### ✅ Rekomendasi Pengolahan")
-            items = "<br>".join([f"✔️ {r}" for r in d["rekomendasi"]])
-            st.markdown(f'<div class="info-card info-card-orange">{items}</div>', unsafe_allow_html=True)
-
 # =========================================================
-# MENU: STATISTICS
+# MENU: STATISTICS (10 TAHUN + PILIH TAHUN)
 # =========================================================
 elif menu == "📊 Statistics":
     st.title("📊 Statistik Sampah Indonesia")
-    st.caption("Perbandingan Sampah Organik vs Non-Organik 10 Tahun Terakhir (2017–2026)")
+    st.caption("Perbandingan Sampah Organik vs Anorganik 10 Tahun Terakhir (2017–2026)")
 
     daftar_tahun = sorted(STAT_TAHUNAN.keys())
     pilihan_tahun = st.selectbox("📅 Pilih Tahun:", daftar_tahun, index=len(daftar_tahun)-1)
 
     data = STAT_TAHUNAN[pilihan_tahun]
     org = data["organik"]
-    non = data["non_organik"]
+    non = data["anorganik"]
     total = org + non
     p_org, p_non = hitung_proporsi(org, non)
 
     c1, c2, c3, c4 = st.columns(4)
     with c1:
-        st.markdown(f'<div class="stat-card"><div class="year-title">Tahun {pilihan_tahun}</div><div class="stat-label">Periode Data</div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="stat-card"><div class="stat-num">{pilihan_tahun}</div><div class="stat-label">Tahun Data</div></div>', unsafe_allow_html=True)
     with c2:
         st.markdown(f'<div class="stat-card"><div class="stat-num">{org:.1f} jt</div><div class="stat-label">Organik ({p_org:.1f}%)</div></div>', unsafe_allow_html=True)
     with c3:
-        st.markdown(f'<div class="stat-card"><div class="stat-num">{non:.1f} jt</div><div class="stat-label">Non-Organik ({p_non:.1f}%)</div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="stat-card"><div class="stat-num">{non:.1f} jt</div><div class="stat-label">Anorganik ({p_non:.1f}%)</div></div>', unsafe_allow_html=True)
     with c4:
         st.markdown(f'<div class="stat-card"><div class="stat-num">{total:.1f} jt</div><div class="stat-label">Total Timbulan</div></div>', unsafe_allow_html=True)
 
@@ -354,23 +409,17 @@ elif menu == "📊 Statistics":
         {
             "Tahun": th,
             "Organik": STAT_TAHUNAN[th]["organik"],
-            "Non-Organik": STAT_TAHUNAN[th]["non_organik"],
-            "Total": STAT_TAHUNAN[th]["organik"] + STAT_TAHUNAN[th]["non_organik"]
+            "Anorganik": STAT_TAHUNAN[th]["anorganik"],
+            "Total": STAT_TAHUNAN[th]["organik"] + STAT_TAHUNAN[th]["anorganik"]
         }
         for th in daftar_tahun
     ]).set_index("Tahun")
 
-    st.bar_chart(df_10[["Organik", "Non-Organik"]])
+    st.bar_chart(df_10[["Organik", "Anorganik"]])
     st.line_chart(df_10[["Total"]])
 
     st.markdown("### 📋 Tabel Data 10 Tahun Terakhir")
     st.dataframe(df_10, use_container_width=True)
-
-    st.markdown(f"### ⚖️ Perbandingan Proporsi Tahun {pilihan_tahun}")
-    st.write(f"**Organik: {p_org:.1f}%**")
-    st.progress(p_org / 100)
-    st.write(f"**Non-Organik: {p_non:.1f}%**")
-    st.progress(p_non / 100)
 
 # =========================================================
 # MENU: HISTORY
@@ -388,30 +437,19 @@ elif menu == "🕒 History":
 # =========================================================
 elif menu == "📚 Education":
     st.title("📚 Edukasi Sampah")
-    st.markdown("### Perbedaan Sampah")
-    col_o, col_n = st.columns(2)
+    col_org, col_anorg = st.columns(2)
 
-    with col_o:
-        d = DESKRIPSI["Organik"]
-        st.markdown(f"#### 🌱 {d['judul']}")
-        st.info(d["definisi"])
-        st.markdown("**Contoh:**")
-        for c in d["contoh"]:
-            st.markdown(f"- {c}")
-        st.markdown("**Cara pengolahan:**")
-        for p in d["pengolahan"]:
-            st.markdown(f"- {p}")
+    with col_org:
+        st.markdown("#### 🌱 Sampah Organik")
+        st.info("Sampah yang berasal dari makhluk hidup dan mudah terurai secara alami.")
+        st.markdown("**Contoh:** Sisa makanan, kulit buah, daun kering, sayuran")
+        st.markdown("**Pengolahan:** Kompos, biogas, pakan ternak")
 
-    with col_n:
-        d = DESKRIPSI["Non-Organik"]
-        st.markdown(f"#### 🚫 {d['judul']}")
-        st.warning(d["definisi"])
-        st.markdown("**Contoh:**")
-        for c in d["contoh"]:
-            st.markdown(f"- {c}")
-        st.markdown("**Cara pengolahan:**")
-        for p in d["pengolahan"]:
-            st.markdown(f"- {p}")
+    with col_anorg:
+        st.markdown("#### ♻️ Sampah Anorganik")
+        st.warning("Sampah dari bahan nonhayati / olahan industri dan sulit terurai.")
+        st.markdown("**Contoh:** Plastik, kaca, kaleng, logam")
+        st.markdown("**Pengolahan:** Daur ulang, bank sampah")
 
     st.divider()
     st.markdown("### Prinsip 3R")
@@ -456,18 +494,17 @@ elif menu == "ℹ️ About":
     st.title("ℹ️ Tentang ECO-SCAN")
     st.write("""
     **ECO-SCAN — Smart Waste Analyzer** adalah aplikasi yang membantu pengguna
-    mengenali jenis sampah (Organik / Non-Organik) dari gambar.
+    mengenali jenis sampah (Organik / Anorganik) dari gambar.
 
-    - Model: **CNN TFLite (RealWaste)**
-    - Fitur: Deteksi kamera/upload, statistik, riwayat, edukasi, eco tips
+    - Model: **CNN TFLite (RealWaste - 9 kelas)**
+    - Fitur: Deteksi kamera/upload, statistik 10 tahun, riwayat, edukasi, eco tips
     - Tujuan: Mendukung pemilahan sampah dan gaya hidup ramah lingkungan.
     """)
 
 # =========================================================
-# GAMBAR BESAR BAWAH (selain Home)
+# GAMBAR TEMPAT SAMPAH BESAR DI PALING BAWAH
 # =========================================================
-if menu != "🏠 Home":
-    tampil_gambar_bawah()
+tampil_gambar_bawah()
 
 # =========================================================
 # FOOTER
