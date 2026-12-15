@@ -17,7 +17,7 @@ st.set_page_config(
 )
 
 # =========================================================
-# CUSTOM CSS
+# CUSTOM CSS (Desain Infografis)
 # =========================================================
 st.markdown("""
 <style>
@@ -83,6 +83,8 @@ output_details = interpreter.get_output_details()
 INPUT_SHAPE = input_details[0]['shape']
 IMG_HEIGHT = INPUT_SHAPE[1]
 IMG_WIDTH = INPUT_SHAPE[2]
+IN_DTYPE = input_details[0]['dtype']
+OUT_DTYPE = output_details[0]['dtype']
 
 # =========================================================
 # DESKRIPSI SAMPAH
@@ -166,18 +168,35 @@ with st.sidebar:
     st.caption("Model: TFLite RealWaste CNN")
 
 # =========================================================
-# FUNGSI PREDIKSI (dengan debug + flip)
+# FUNGSI PREDIKSI TFLITE (AMAN UNTUK SEMUA DTYPE)
 # =========================================================
 def predict_tflite(img, threshold=0.5, flip_class=False):
     img_resized = img.resize((IMG_WIDTH, IMG_HEIGHT))
     arr = np.array(img_resized, dtype=np.float32) / 255.0
-    arr = np.expand_dims(arr, axis=0)
 
+    # Sesuaikan tipe input jika model terkuantisasi
+    if IN_DTYPE == np.uint8:
+        arr = (arr * 255).astype(np.uint8)
+    elif IN_DTYPE == np.int8:
+        arr = (arr * 255 - 128).astype(np.int8)
+    else:
+        arr = arr.astype(np.float32)
+
+    arr = np.expand_dims(arr, axis=0)
     interpreter.set_tensor(input_details[0]['index'], arr)
     interpreter.invoke()
     output = interpreter.get_tensor(output_details[0]['index'])
 
-    raw = float(np.squeeze(output))
+    # Paksa ke float32 biar tidak TypeError
+    raw = float(np.squeeze(output).astype(np.float32))
+
+    # Normalisasi jika output uint8/int8
+    if OUT_DTYPE == np.uint8:
+        raw = raw / 255.0
+    elif OUT_DTYPE == np.int8:
+        raw = (raw + 128) / 255.0
+
+    # Sigmoid jika logit
     if raw < 0 or raw > 1:
         prob = 1 / (1 + np.exp(-raw))
     else:
@@ -304,7 +323,7 @@ elif menu == "🔍 Detection":
             st.markdown(f'<div class="conf-score">{conf*100:.1f}%</div>', unsafe_allow_html=True)
             st.caption("Confidence Score")
             st.progress(float(conf))
-            st.caption(f"Debug — raw: {st.session_state.last_raw:.4f} | sigmoid: {st.session_state.last_prob:.4f}")
+            st.caption(f"Debug — raw: {st.session_state.last_raw:.4f} | prob: {st.session_state.last_prob:.4f}")
 
             if st.button("🔁 Prediksi Lagi", use_container_width=True):
                 st.session_state.last_image = None
