@@ -109,7 +109,7 @@ DESKRIPSI = {
 }
 
 # =========================================================
-# STATISTIK 10 TAHUN
+# STATISTIK 10 TAHUN (2017–2026)
 # =========================================================
 STAT_TAHUNAN = {
     2017: {"organik": 18.2, "non_organik": 10.5},
@@ -146,10 +146,6 @@ if "last_image" not in st.session_state:
     st.session_state.last_image = None
 if "last_result" not in st.session_state:
     st.session_state.last_result = None
-if "last_raw" not in st.session_state:
-    st.session_state.last_raw = 0.0
-if "last_prob" not in st.session_state:
-    st.session_state.last_prob = 0.0
 
 # =========================================================
 # SIDEBAR
@@ -168,9 +164,9 @@ with st.sidebar:
     st.caption("Model: TFLite RealWaste CNN")
 
 # =========================================================
-# FUNGSI PREDIKSI TFLITE
+# FUNGSI PREDIKSI (BERSIH, TANPA DEBUG)
 # =========================================================
-def predict_tflite(img, threshold=0.5, flip_class=False):
+def predict_tflite(img):
     img_resized = img.resize((IMG_WIDTH, IMG_HEIGHT))
     arr = np.array(img_resized, dtype=np.float32) / 255.0
 
@@ -198,13 +194,11 @@ def predict_tflite(img, threshold=0.5, flip_class=False):
     else:
         prob = raw
 
-    is_non_organik = prob > threshold
-    if flip_class:
-        is_non_organik = not is_non_organik
-
+    # Permanen dibalik sesuai model kamu (index 0 = Non-Organik)
+    is_non_organik = prob < 0.5
     label = "Non-Organik" if is_non_organik else "Organik"
     conf = prob if is_non_organik else (1 - prob)
-    return label, float(conf), raw, prob
+    return label, float(conf)
 
 # =========================================================
 # MENU: HOME
@@ -260,10 +254,6 @@ elif menu == "🔍 Detection":
     st.title("🔍 Analisis Sampah")
     st.caption("Upload gambar sampah (PNG, JPG, JPEG) atau ambil dari kamera.")
 
-    with st.expander("⚙️ Pengaturan Model (Debug)"):
-        threshold = st.slider("Threshold Non-Organik", 0.0, 1.0, 0.5, 0.01)
-        flip_class = st.checkbox("Balik Kelas (jika hasil kebalik)", value=False)
-
     mode = st.radio("Sumber gambar:", ["📷 Kamera", "🖼️ Upload"], horizontal=True)
     img_file = None
     if mode == "📷 Kamera":
@@ -290,12 +280,10 @@ elif menu == "🔍 Detection":
 
     if img_file is not None and predict_btn:
         img = Image.open(img_file).convert("RGB")
-        label, conf, raw, prob = predict_tflite(img, threshold, flip_class)
+        label, conf = predict_tflite(img)
 
         st.session_state.last_image = img
         st.session_state.last_result = (label, conf)
-        st.session_state.last_raw = raw
-        st.session_state.last_prob = prob
         st.session_state.history.append({
             "waktu": datetime.now().strftime("%d %b %Y, %H:%M"),
             "hasil": label,
@@ -319,7 +307,6 @@ elif menu == "🔍 Detection":
             st.markdown(f'<div class="conf-score">{conf*100:.1f}%</div>', unsafe_allow_html=True)
             st.caption("Confidence Score")
             st.progress(float(conf))
-            st.caption(f"Debug — raw: {st.session_state.last_raw:.4f} | prob: {st.session_state.last_prob:.4f}")
 
             if st.button("🔁 Prediksi Lagi", use_container_width=True):
                 st.session_state.last_image = None
@@ -477,7 +464,7 @@ elif menu == "ℹ️ About":
     """)
 
 # =========================================================
-# GAMBAR BESAR BAWAH
+# GAMBAR BESAR BAWAH (selain Home)
 # =========================================================
 if menu != "🏠 Home":
     tampil_gambar_bawah()
