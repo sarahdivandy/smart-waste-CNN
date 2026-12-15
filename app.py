@@ -17,7 +17,7 @@ st.set_page_config(
 )
 
 # =========================================================
-# CUSTOM CSS (Desain Infografis)
+# CUSTOM CSS
 # =========================================================
 st.markdown("""
 <style>
@@ -81,8 +81,8 @@ input_details = interpreter.get_input_details()
 output_details = interpreter.get_output_details()
 
 INPUT_SHAPE = input_details[0]['shape']
-IMG_HEIGHT = INPUT_SHAPE[1]
-IMG_WIDTH = INPUT_SHAPE[2]
+IMG_HEIGHT = int(INPUT_SHAPE[1])
+IMG_WIDTH = int(INPUT_SHAPE[2])
 IN_DTYPE = input_details[0]['dtype']
 OUT_DTYPE = output_details[0]['dtype']
 
@@ -168,13 +168,12 @@ with st.sidebar:
     st.caption("Model: TFLite RealWaste CNN")
 
 # =========================================================
-# FUNGSI PREDIKSI TFLITE (AMAN UNTUK SEMUA DTYPE)
+# FUNGSI PREDIKSI TFLITE (FIX TOTAL)
 # =========================================================
 def predict_tflite(img, threshold=0.5, flip_class=False):
     img_resized = img.resize((IMG_WIDTH, IMG_HEIGHT))
     arr = np.array(img_resized, dtype=np.float32) / 255.0
 
-    # Sesuaikan tipe input jika model terkuantisasi
     if IN_DTYPE == np.uint8:
         arr = (arr * 255).astype(np.uint8)
     elif IN_DTYPE == np.int8:
@@ -187,16 +186,15 @@ def predict_tflite(img, threshold=0.5, flip_class=False):
     interpreter.invoke()
     output = interpreter.get_tensor(output_details[0]['index'])
 
-    # Paksa ke float32 biar tidak TypeError
-    raw = float(np.squeeze(output).astype(np.float32))
+    # Ambil nilai skalar paling aman
+    raw_list = np.array(output).flatten().tolist()
+    raw = float(raw_list[0])
 
-    # Normalisasi jika output uint8/int8
     if OUT_DTYPE == np.uint8:
         raw = raw / 255.0
     elif OUT_DTYPE == np.int8:
         raw = (raw + 128) / 255.0
 
-    # Sigmoid jika logit
     if raw < 0 or raw > 1:
         prob = 1 / (1 + np.exp(-raw))
     else:
@@ -208,7 +206,7 @@ def predict_tflite(img, threshold=0.5, flip_class=False):
 
     label = "Non-Organik" if is_non_organik else "Organik"
     conf = prob if is_non_organik else (1 - prob)
-    return label, conf, raw, prob
+    return label, float(conf), raw, prob
 
 # =========================================================
 # MENU: HOME
@@ -472,8 +470,8 @@ elif menu == "💡 Eco Tips":
 elif menu == "ℹ️ About":
     st.title("ℹ️ Tentang ECO-SCAN")
     st.write("""
-    **ECO-SCAN — Smart Waste Analyzer** adalah aplikasi berbasis kecerdasan buatan
-    yang membantu pengguna mengenali jenis sampah (Organik / Non-Organik) dari gambar.
+    **ECO-SCAN — Smart Waste Analyzer** adalah aplikasi yang membantu pengguna
+    mengenali jenis sampah (Organik / Non-Organik) dari gambar.
 
     - Model: **CNN TFLite (RealWaste)**
     - Fitur: Deteksi kamera/upload, statistik, riwayat, edukasi, eco tips
