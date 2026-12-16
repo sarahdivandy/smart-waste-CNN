@@ -5,6 +5,7 @@ from PIL import Image
 import pandas as pd
 from datetime import datetime
 import os
+import altair as alt
 
 # =========================================================
 # KONFIGURASI HALAMAN
@@ -379,7 +380,7 @@ elif menu == "🔍 Detection":
                 st.rerun()
 
 # =========================================================
-# MENU: STATISTICS (10 TAHUN + PILIH TAHUN) - SATUAN JUTA TON
+# MENU: STATISTICS (10 TAHUN + PILIH TAHUN) - DENGAN LABEL SUMBU
 # =========================================================
 elif menu == "📊 Statistics":
     st.title("📊 Statistik Sampah Indonesia")
@@ -405,6 +406,7 @@ elif menu == "📊 Statistics":
         st.markdown(f'<div class="stat-card"><div class="stat-num">{total:.1f} jt ton</div><div class="stat-label">Total Timbulan</div></div>', unsafe_allow_html=True)
 
     st.markdown("### 📈 Grafik 10 Tahun Terakhir (Juta Ton/Tahun)")
+
     df_10 = pd.DataFrame([
         {
             "Tahun": str(th),
@@ -413,13 +415,36 @@ elif menu == "📊 Statistics":
             "Total (Juta Ton)": STAT_TAHUNAN[th]["organik"] + STAT_TAHUNAN[th]["anorganik"]
         }
         for th in daftar_tahun
-    ]).set_index("Tahun")
+    ])
 
-    st.bar_chart(df_10[["Organik (Juta Ton)", "Anorganik (Juta Ton)"]])
-    st.line_chart(df_10[["Total (Juta Ton)"]])
+    # --- GRAFIK BATANG DENGAN LABEL SUMBU ---
+    df_melt = df_10.melt(
+        id_vars="Tahun",
+        value_vars=["Organik (Juta Ton)", "Anorganik (Juta Ton)"],
+        var_name="Kategori",
+        value_name="Jumlah (Juta Ton)"
+    )
+
+    chart_bar = alt.Chart(df_melt).mark_bar().encode(
+        x=alt.X("Tahun:N", title="Tahun"),
+        y=alt.Y("Jumlah (Juta Ton):Q", title="Jumlah Sampah (Juta Ton)"),
+        color=alt.Color("Kategori:N", title="Kategori"),
+        tooltip=["Tahun", "Kategori", "Jumlah (Juta Ton)"]
+    ).properties(height=350)
+
+    st.altair_chart(chart_bar, use_container_width=True)
+
+    # --- GRAFIK GARIS TOTAL DENGAN LABEL SUMBU ---
+    chart_line = alt.Chart(df_10).mark_line(point=True).encode(
+        x=alt.X("Tahun:N", title="Tahun"),
+        y=alt.Y("Total (Juta Ton):Q", title="Total Sampah (Juta Ton)"),
+        tooltip=["Tahun", "Total (Juta Ton)"]
+    ).properties(height=350)
+
+    st.altair_chart(chart_line, use_container_width=True)
 
     st.markdown("### 📋 Tabel Data 10 Tahun Terakhir (Juta Ton/Tahun)")
-    st.dataframe(df_10, use_container_width=True)
+    st.dataframe(df_10.set_index("Tahun"), use_container_width=True)
 
 # =========================================================
 # MENU: HISTORY
