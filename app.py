@@ -168,19 +168,19 @@ kategori_map = {
 }
 
 # =========================================================
-# DATA STATISTIK 10 TAHUN (2017–2026)
+# DATA STATISTIK 10 TAHUN (2017–2026) - SATUAN JUTA TON
 # =========================================================
 STAT_TAHUNAN = {
-    2017: {"organik": 18.2, "anorganik": 10.5},
-    2018: {"organik": 19.1, "anorganik": 11.2},
-    2019: {"organik": 20.0, "anorganik": 11.8},
-    2020: {"organik": 19.5, "anorganik": 12.1},
-    2021: {"organik": 20.8, "anorganik": 12.6},
-    2022: {"organik": 21.4, "anorganik": 13.2},
-    2023: {"organik": 22.0, "anorganik": 13.8},
-    2024: {"organik": 22.6, "anorganik": 14.4},
-    2025: {"organik": 23.1, "anorganik": 15.0},
-    2026: {"organik": 23.8, "anorganik": 15.6},
+    "2017": {"organik": 18.2, "anorganik": 10.5},
+    "2018": {"organik": 19.1, "anorganik": 11.2},
+    "2019": {"organik": 20.0, "anorganik": 11.8},
+    "2020": {"organik": 19.5, "anorganik": 12.1},
+    "2021": {"organik": 20.8, "anorganik": 12.6},
+    "2022": {"organik": 21.4, "anorganik": 13.2},
+    "2023": {"organik": 22.0, "anorganik": 13.8},
+    "2024": {"organik": 22.6, "anorganik": 14.4},
+    "2025": {"organik": 23.1, "anorganik": 15.0},
+    "2026": {"organik": 23.8, "anorganik": 15.6},
 }
 
 def hitung_proporsi(org, non):
@@ -379,11 +379,11 @@ elif menu == "🔍 Detection":
                 st.rerun()
 
 # =========================================================
-# MENU: STATISTICS (10 TAHUN + PILIH TAHUN)
+# MENU: STATISTICS (10 TAHUN + PILIH TAHUN) - SATUAN JUTA TON
 # =========================================================
 elif menu == "📊 Statistics":
     st.title("📊 Statistik Sampah Indonesia")
-    st.caption("Perbandingan Sampah Organik vs Anorganik 10 Tahun Terakhir (2017–2026) — dalam satuan juta ton/tahun")
+    st.caption("Perbandingan Sampah Organik vs Anorganik 10 Tahun Terakhir (2017–2026) — satuan Juta Ton/Tahun")
 
     daftar_tahun = sorted(STAT_TAHUNAN.keys())
     pilihan_tahun = st.selectbox("📅 Pilih Tahun:", daftar_tahun, index=len(daftar_tahun)-1)
@@ -404,19 +404,19 @@ elif menu == "📊 Statistics":
     with c4:
         st.markdown(f'<div class="stat-card"><div class="stat-num">{total:.1f} jt ton</div><div class="stat-label">Total Timbulan</div></div>', unsafe_allow_html=True)
 
-    st.markdown("### 📈 Grafik 10 Tahun Terakhir")
+    st.markdown("### 📈 Grafik 10 Tahun Terakhir (Juta Ton/Tahun)")
     df_10 = pd.DataFrame([
         {
-            "Tahun": th,
-            "Organik": STAT_TAHUNAN[th]["organik"],
-            "Anorganik": STAT_TAHUNAN[th]["anorganik"],
-            "Total": STAT_TAHUNAN[th]["organik"] + STAT_TAHUNAN[th]["anorganik"]
+            "Tahun": str(th),
+            "Organik (Juta Ton)": STAT_TAHUNAN[th]["organik"],
+            "Anorganik (Juta Ton)": STAT_TAHUNAN[th]["anorganik"],
+            "Total (Juta Ton)": STAT_TAHUNAN[th]["organik"] + STAT_TAHUNAN[th]["anorganik"]
         }
         for th in daftar_tahun
     ]).set_index("Tahun")
 
-    st.bar_chart(df_10[["Organik", "Anorganik"]])
-    st.line_chart(df_10[["Total"]])
+    st.bar_chart(df_10[["Organik (Juta Ton)", "Anorganik (Juta Ton)"]])
+    st.line_chart(df_10[["Total (Juta Ton)"]])
 
     st.markdown("### 📋 Tabel Data 10 Tahun Terakhir (Juta Ton/Tahun)")
     st.dataframe(df_10, use_container_width=True)
@@ -433,7 +433,7 @@ elif menu == "🕒 History":
         st.info("Belum ada riwayat deteksi.")
 
 # =========================================================
-# MENU: EDUCATION (DENGAN KELAS & TON)
+# MENU: EDUCATION (KELAS MASUK KE CONTOH)
 # =========================================================
 elif menu == "📚 Education":
     st.title("📚 Edukasi Sampah")
@@ -442,44 +442,28 @@ elif menu == "📚 Education":
     with col_org:
         st.markdown("#### 🌱 Sampah Organik")
         st.info("Sampah yang berasal dari makhluk hidup dan mudah terurai secara alami.")
-        st.markdown("**Contoh:** Sisa makanan, kulit buah, daun kering, sayuran")
+        st.markdown("""
+        **Contoh (Kelas Model & Estimasi Ton):**
+        - **Food Organics** (Sisa makanan, nasi, sayur busuk) — ± 14.5 Juta Ton/Tahun
+        - **Vegetation** (Daun kering, ranting, rumput) — ± 8.2 Juta Ton/Tahun
+        - Sisa makanan, kulit buah, daun kering, sayuran
+        """)
         st.markdown("**Pengolahan:** Kompos, biogas, pakan ternak")
 
     with col_anorg:
         st.markdown("#### ♻️ Sampah Anorganik")
         st.warning("Sampah dari bahan nonhayati / olahan industri dan sulit terurai.")
-        st.markdown("**Contoh:** Plastik, kaca, kaleng, logam")
+        st.markdown("""
+        **Contoh (Kelas Model & Estimasi Ton):**
+        - **Plastic** (Botol plastik, kantong, kemasan) — ± 5.1 Juta Ton/Tahun
+        - **Cardboard** (Kardus, kotak karton) — ± 2.8 Juta Ton/Tahun
+        - **Paper** (Kertas HVS, koran, majalah) — ± 2.5 Juta Ton/Tahun
+        - **Glass** (Botol kaca, pecahan kaca) — ± 1.2 Juta Ton/Tahun
+        - **Metal** (Kaleng, besi, aluminium) — ± 0.9 Juta Ton/Tahun
+        - **Textile Trash** (Kain bekas, pakaian lama) — ± 1.0 Juta Ton/Tahun
+        - **Miscellaneous Trash** (Popok, karet, sampah campuran) — ± 1.4 Juta Ton/Tahun
+        """)
         st.markdown("**Pengolahan:** Daur ulang, bank sampah")
-
-    st.divider()
-
-    # --- TAMBAHAN: 9 KELAS MODEL & ESTIMASI TON ---
-    st.markdown("### 🗂️ Kelas yang Dikenali Model & Estimasi Jumlah Sampah (Ton/Tahun)")
-    st.caption("Model TFLite RealWaste mengenali 9 kelas spesifik. Berikut estimasi kontribusi tiap kelas di Indonesia berdasarkan data SIPSN KLHK (2023–2024).")
-
-    kelas_data = [
-        {"Kelas Model": "Food Organics", "Kategori": "Organik", "Contoh": "Sisa makanan, nasi, sayur busuk", "Estimasi (Juta Ton/Tahun)": 14.5},
-        {"Kelas Model": "Vegetation", "Kategori": "Organik", "Contoh": "Daun kering, ranting, rumput", "Estimasi (Juta Ton/Tahun)": 8.2},
-        {"Kelas Model": "Cardboard", "Kategori": "Anorganik", "Contoh": "Kardus, kotak karton", "Estimasi (Juta Ton/Tahun)": 2.8},
-        {"Kelas Model": "Paper", "Kategori": "Anorganik", "Contoh": "Kertas HVS, koran, majalah", "Estimasi (Juta Ton/Tahun)": 2.5},
-        {"Kelas Model": "Plastic", "Kategori": "Anorganik", "Contoh": "Botol plastik, kantong, kemasan", "Estimasi (Juta Ton/Tahun)": 5.1},
-        {"Kelas Model": "Glass", "Kategori": "Anorganik", "Contoh": "Botol kaca, pecahan kaca", "Estimasi (Juta Ton/Tahun)": 1.2},
-        {"Kelas Model": "Metal", "Kategori": "Anorganik", "Contoh": "Kaleng, besi, aluminium", "Estimasi (Juta Ton/Tahun)": 0.9},
-        {"Kelas Model": "Textile Trash", "Kategori": "Anorganik", "Contoh": "Kain bekas, pakaian lama", "Estimasi (Juta Ton/Tahun)": 1.0},
-        {"Kelas Model": "Miscellaneous Trash", "Kategori": "Anorganik", "Contoh": "Popok, karet, sampah campuran", "Estimasi (Juta Ton/Tahun)": 1.4},
-    ]
-
-    df_kelas = pd.DataFrame(kelas_data)
-    st.dataframe(df_kelas, use_container_width=True, hide_index=True)
-
-    total_ton = df_kelas["Estimasi (Juta Ton/Tahun)"].sum()
-    st.markdown(f"""
-    <div class="result-card" style="text-align:center;">
-        <div class="conf-score">{total_ton:.1f} Juta Ton</div>
-        <div style="color:#146c43; font-weight:600;">Total Estimasi Timbulan Sampah per Tahun</div>
-        <div style="font-size:12px; color:#5c7c6b; margin-top:8px;">Sumber: SIPSN KLHK, 2024 (disesuaikan dengan 9 kelas model)</div>
-    </div>
-    """, unsafe_allow_html=True)
 
     st.divider()
     st.markdown("### Prinsip 3R")
