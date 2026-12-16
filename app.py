@@ -216,7 +216,7 @@ with st.sidebar:
     st.divider()
     menu = st.radio(
         "Navigasi",
-        ["🏠 Home", "🔍 Detection", "📊 Statistics", "🕒 History", "📚 Education", "💡 Eco Tips", "ℹ️ About"],
+        ["🏠 Home", "🔍 Detection", "📊 Statistics", "🕒 History", "📚 Education", "💡 Eco Tips", "ℹ️ About", "🎓 Info Akademik"],
         label_visibility="collapsed"
     )
     st.divider()
@@ -539,6 +539,94 @@ elif menu == "ℹ️ About":
     - Fitur: Deteksi kamera/upload, statistik 10 tahun, riwayat, edukasi, eco tips
     - Tujuan: Mendukung pemilahan sampah dan gaya hidup ramah lingkungan.
     """)
+
+# =========================================================
+# MENU: INFO AKADEMIK
+# =========================================================
+elif menu == "🎓 Info Akademik":
+    st.title("🎓 Informasi Akademik")
+
+    st.markdown("""
+    <div class="hero-box">
+        <div style="font-size:16px; font-weight:700; color:#146c43;">🎓 TUGAS AKHIR</div>
+        <div class="hero-title">Algoritma dan<br>Pemrograman</div>
+        <div class="hero-sub">ECO-SCAN — Smart Waste Analyzer<br>Klasifikasi Sampah Organik &amp; Anorganik berbasis CNN TFLite</div>
+        <div class="badge-pill">✨ Universitas Pendidikan Indonesia</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.markdown("### 📋 Detail Tugas")
+        st.markdown("""
+        <div class="info-card">
+            <b>Mata Kuliah</b><br>Algoritma dan Pemrograman
+        </div>
+        <div class="info-card">
+            <b>Jenis Tugas</b><br>Tugas Akhir (Project Based)
+        </div>
+        <div class="info-card">
+            <b>Judul Proyek</b><br>ECO-SCAN: Smart Waste Analyzer — Klasifikasi Sampah Organik &amp; Anorganik Menggunakan CNN TFLite
+        </div>
+        """, unsafe_allow_html=True)
+
+    with col2:
+        st.markdown("### 👩‍🏫 Dosen Pengampu")
+        st.markdown("""
+        <div class="info-card">
+            <b>Dr. Selly Feranie, M.Si.</b><br>Dosen Pengampu
+        </div>
+        <div class="info-card">
+            <b>Lathifa Nur Ramadania, M.Sc.</b><br>Dosen Pengampu
+        </div>
+        <div class="info-card info-card-orange">
+            <b>Program Studi</b><br>Universitas Pendidikan Indonesia (UPI)
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.divider()
+
+    st.markdown("### 🧠 Teknologi yang Digunakan")
+    t1, t2, t3, t4 = st.columns(4)
+    with t1:
+        st.markdown('<div class="stat-card"><div class="stat-num">🧠</div><div class="stat-label">CNN TFLite<br>RealWaste (9 Kelas)</div></div>', unsafe_allow_html=True)
+    with t2:
+        st.markdown('<div class="stat-card"><div class="stat-num">🐍</div><div class="stat-label">Python<br>Streamlit</div></div>', unsafe_allow_html=True)
+    with t3:
+        st.markdown('<div class="stat-card"><div class="stat-num">📊</div><div class="stat-label">Altair<br>Visualisasi Data</div></div>', unsafe_allow_html=True)
+    with t4:
+        st.markdown('<div class="stat-card"><div class="stat-num">🖼️</div><div class="stat-label">Pillow &amp;<br>NumPy</div></div>', unsafe_allow_html=True)
+
+    st.divider()
+
+    st.markdown("### 📌 Tentang Proyek")
+    st.markdown("""
+    <div class="result-card">
+        <b>ECO-SCAN — Smart Waste Analyzer</b> merupakan aplikasi berbasis web yang
+        dikembangkan sebagai <b>Tugas Akhir mata kuliah Algoritma dan Pemrograman</b>.
+        Aplikasi ini memanfaatkan model <b>Convolutional Neural Network (CNN)</b> yang
+        dikonversi ke format <b>TensorFlow Lite (TFLite)</b> untuk mengklasifikasikan
+        gambar sampah ke dalam kategori <b>Organik</b> dan <b>Anorganik</b>.
+        <br><br>
+        Fitur utama meliputi:
+        <ul>
+            <li>Deteksi sampah via kamera &amp; upload gambar</li>
+            <li>Klasifikasi 9 kelas spesifik (Food Organics, Plastic, Glass, dll.)</li>
+            <li>Statistik timbulan sampah Indonesia 10 tahun (2017–2026)</li>
+            <li>Riwayat analisis, edukasi, dan eco tips</li>
+        </ul>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown("""
+    <div style="text-align:center; font-family:'Space Grotesk'; font-size:1.1rem; color:#15803d; padding:20px 0;">
+        🎓 <b>Universitas Pendidikan Indonesia (UPI)</b><br>
+        <span style="font-size:0.95rem; font-family:'Plus Jakarta Sans'; color:#374151;">
+            Algoritma dan Pemrograman • Tugas Akhir
+        </span>
+    </div>
+    """, unsafe_allow_html=True)
 
 # =========================================================
 # GAMBAR TEMPAT SAMPAH BESAR DI PALING BAWAH
